@@ -325,6 +325,7 @@ img.fade.loaded { opacity: 1; }
         <div class="b-btns" id="bBtns">
           <a class="btn btn-light" data-link="cert" id="certBtn" target="_blank" rel="noopener"></a>
           <a class="btn btn-ghost" data-link="uds" id="udsBtn" target="_blank" rel="noopener">Вступить в&nbsp;UDS</a>
+          <a class="btn btn-ghost" data-link="udsBot" id="udsBotBtn" target="_blank" rel="noopener" hidden>Вступить через Telegram</a>
         </div>
       </div>
     </section>
@@ -431,7 +432,8 @@ const MASY = {
   vk: 'https://vk.com/public130882764',
   channel: 'https://t.me/bymasy',
   site: '',                                              // когда запустим сайт, вписать адрес, и появится кнопка
-  uds: 'https://bymasy.uds.app/c',                       // вступление в бонусную систему
+  uds: 'https://bymasy.uds.app/c/join?ref=qdrm7375',     // вступление в UDS (ссылка «НОВЫЙ ТАПЛИНК» из «Источников трафика»)
+  udsBot: 'https://t.me/bymasy_bot?start=qdrm7375',      // то же через Telegram-бот UDS
   welcome: 500,                                          // сколько дарим при вступлении, ₽
   // сертификат UDS: после даты блок скроется сам; если сертификата нет, cert: null
   cert: { sum: 1500, until: '2026-11-23', url: 'https://bymasy.uds.app/c/certificates/receive?token=02b312e90baa3097cc0469d734d44f2a8e4aee34764382f46d3911e2934b992d' },
@@ -463,7 +465,7 @@ const MASY = {
 
   /* Ссылки */
   const href = {
-    tg: `https://t.me/${MASY.telegram}`, max: MASY.max, maxChannel: MASY.maxChannel, instagram: MASY.instagram, vk: MASY.vk, channel: MASY.channel, site: MASY.site, uds: MASY.uds,
+    tg: `https://t.me/${MASY.telegram}`, max: MASY.max, maxChannel: MASY.maxChannel, instagram: MASY.instagram, vk: MASY.vk, channel: MASY.channel, site: MASY.site, uds: MASY.uds, udsBot: MASY.udsBot,
     cert: MASY.cert && MASY.cert.url, yandex: MASY.yandex, gis: MASY.gis, yandexReview: MASY.yandexReview, gisReview: MASY.gisReview,
   };
   $$('[data-link]').forEach((a) => {
@@ -493,10 +495,9 @@ const MASY = {
     $('#cert').hidden = true;
     $('#bGrid').classList.add('one');
     $('#certBtn').hidden = true;
-    $('#bBtns').classList.add('one');
-    const u = $('#udsBtn');
-    u.classList.replace('btn-ghost', 'btn-light');
-    u.textContent = `Вступить и получить ${rub(MASY.welcome)}`;
+    $('#udsBtn').classList.replace('btn-ghost', 'btn-light');
+    if (MASY.udsBot) $('#udsBotBtn').hidden = false;
+    else $('#bBtns').classList.add('one');
   }
 
   /* Обложка: фото меняются сами, по нажатию следующее */
