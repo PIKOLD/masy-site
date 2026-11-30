@@ -570,9 +570,11 @@ const MASY = {
   const models = (n) => `${n} ${plural(n, 'модель', 'модели', 'моделей')}`;
   const pic = (name, size) => `img/cat/${name}-${size}.webp`;
   const tg = (text) => `https://t.me/${MASY.telegram}?text=${encodeURIComponent(text)}`;
-  const ask = (p) => `Здравствуйте! Интересует ${p.kit ? 'комплект ' : ''}«${p.name}», цвет ${p.color.toLowerCase()}, ${rub(p.price)}. Есть в наличии?`;
-  const sew = (p) => `Здравствуйте! Хочу сшить по своим меркам «${p.name}», цвет ${p.color.toLowerCase()}. Подскажите сроки и цену?`;
-  const fromPrice = (a) => Math.min(...a.items.map((p) => p.price));
+  const priceLabel = (p) => p.price == null ? 'Уточнить цену' : rub(p.price);
+  const colorText = (p) => p.color ? ', цвет ' + p.color.toLowerCase() : '';
+  const ask = (p) => `Здравствуйте! Интересует ${p.kit ? 'комплект ' : ''}«${p.name}»${colorText(p)}${p.price == null ? '. Подскажите цену' : ', ' + rub(p.price)}. Есть в наличии?`;
+  const sew = (p) => `Здравствуйте! Хочу сшить по своим меркам «${p.name}»${colorText(p)}. Подскажите сроки и цену?`;
+  const fromPrice = (a) => Math.min(...a.items.map((p) => p.price).filter(Number.isFinite));
   const chat = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 4.4 3.4 11.1l5.7 2.1 2.2 6.3 3.2-4 4.6 3.4 1.5-14.5Z"/><path d="m9.1 13.2 8.6-6.4-6.4 7.6"/></svg>';
 
   const albums = {}, items = {};
@@ -611,8 +613,8 @@ const MASY = {
     $('#albumNote').textContent = `${a.note}. Нажмите на фото, чтобы посмотреть модель, или на цену, чтобы написать Ольге.`;
     $('#cards').innerHTML = a.items.map((p) => `<article class="card">
       <a class="card-img" href="#${a.id}/${p.id}" data-item="${p.id}"><img class="fade" src="${pic(p.img[0], 's')}" alt="${esc(p.name)}" loading="lazy" decoding="async">${p.img.length > 1 ? `<i>${p.img.length} фото</i>` : ''}</a>
-      <a class="card-txt" href="#${a.id}/${p.id}" data-item="${p.id}"><b>${esc(p.name)}</b><small><i class="sw" style="--c:${esc(p.hex || '')}"></i>${esc(p.color)}</small></a>
-      <a class="price" href="${tg(ask(p))}" target="_blank" rel="noopener" aria-label="Написать Ольге: ${esc(p.name)}, ${rub(p.price)}"><span>${p.kit ? '<small>комплект</small> ' : ''}${rub(p.price)}</span>${chat}</a>
+      <a class="card-txt" href="#${a.id}/${p.id}" data-item="${p.id}"><b>${esc(p.name)}</b>${p.color ? `<small><i class="sw" style="--c:${esc(p.hex || '')}"></i>${esc(p.color)}</small>` : ''}</a>
+      <a class="price" href="${tg(ask(p))}" target="_blank" rel="noopener" aria-label="Написать Ольге: ${esc(p.name)}, ${priceLabel(p)}"><span>${p.kit ? '<small>комплект</small> ' : ''}${priceLabel(p)}</span>${chat}</a>
     </article>`).join('');
     $('#albumAsk').href = tg(`Здравствуйте! Смотрю альбом «${a.title}» в таплинке, хочу уточнить`);
     albumEl.scrollTop = 0;
@@ -629,14 +631,14 @@ const MASY = {
     dots.innerHTML = p.img.length > 1 ? p.img.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('') : '';
     $$('.gal-nav', itemEl).forEach((b) => { b.hidden = p.img.length < 2; });
     $('#itemTitle').textContent = p.name;
-    $('#itemColor').innerHTML = `<i class="sw" style="--c:${esc(p.hex || '')}"></i>${esc(p.color)}`;
-    $('#itemPrice').innerHTML = `${rub(p.price)}${p.kit ? ' <small>за комплект</small>' : ''}`;
+    $('#itemColor').innerHTML = p.color ? `<i class="sw" style="--c:${esc(p.hex || '')}"></i>${esc(p.color)}` : '';
+    $('#itemPrice').innerHTML = `${priceLabel(p)}${p.kit ? ' <small>за комплект</small>' : ''}`;
     $('#itemDesc').textContent = p.desc || '';
     $('#itemFacts').innerHTML = (p.facts || []).map((f) => `<span>${esc(f)}</span>`).join('');
     $('#itemParts').innerHTML = p.parts && p.parts.length
       ? `<small class="eyebrow">Цены по&nbsp;отдельности</small><dl>${p.parts.map(([n, v]) => `<div><dt>${esc(n)}</dt><dd>${rub(v)}</dd></div>`).join('')}</dl>` : '';
     $('#itemTg').href = tg(ask(p));
-    $('#itemTgPrice').textContent = rub(p.price);
+    $('#itemTgPrice').textContent = priceLabel(p);
     $('#itemSew').href = tg(sew(p));
     $('#itemMax').href = MASY.max;
     itemEl.scrollTop = 0;
